@@ -1,0 +1,96 @@
+diff --git a/gtk/gtkwindow.c b/gtk/gtkwindow.c
+index 39b01ee..808f8f0 100644
+--- a/gtk/gtkwindow.c
++++ b/gtk/gtkwindow.c
+@@ -271,6 +271,7 @@ struct _GtkWindowPrivate
+   GdkWindowTypeHint type_hint;
+ 
+   GtkGesture *multipress_gesture;
++  GtkGesture *longpress_gesture;
+   GtkGesture *drag_gesture;
+ 
+   GdkWindow *hardcoded_window;
+@@ -1462,6 +1463,24 @@ out:
+   return retval;
+ }
+ 
++static void
++longpress_gesture_pressed_cb (GtkGestureLongPress *gesture,
++                               gdouble               x,
++                               gdouble               y,
++                               GtkWindow            *window)
++{
++  GdkEventSequence *sequence;
++  GtkWindowPrivate *priv;
++  const GdkEvent *event;
++
++  priv = gtk_window_get_instance_private (window);
++  sequence = gtk_gesture_single_get_current_sequence (GTK_GESTURE_SINGLE (gesture));
++  event = gtk_gesture_get_last_event (GTK_GESTURE (gesture), sequence);
++ 
++  gtk_gesture_set_state (priv->drag_gesture, GTK_EVENT_SEQUENCE_DENIED);
++  gtk_window_titlebar_action(window, event, GDK_BUTTON_SECONDARY, 1);
++}
++
+ static void
+ multipress_gesture_pressed_cb (GtkGestureMultiPress *gesture,
+                                gint                  n_press,
+@@ -1469,6 +1488,7 @@ multipress_gesture_pressed_cb (GtkGestureMultiPress *gesture,
+                                gdouble               y,
+                                GtkWindow            *window)
+ {
++
+   GtkWidget *event_widget, *widget;
+   GdkEventSequence *sequence;
+   GtkWindowRegion region;
+@@ -1666,6 +1686,7 @@ drag_gesture_update_cb (GtkGestureDrag *gesture,
+ 
+       gtk_event_controller_reset (GTK_EVENT_CONTROLLER (gesture));
+       gtk_event_controller_reset (GTK_EVENT_CONTROLLER (priv->multipress_gesture));
++      gtk_event_controller_reset (GTK_EVENT_CONTROLLER (priv->longpress_gesture));
+     }
+ }
+ 
+@@ -1783,12 +1804,19 @@ gtk_window_constructed (GObject *object)
+   if (priv->type == GTK_WINDOW_TOPLEVEL && !is_plug)
+     {
+       priv->multipress_gesture = gtk_gesture_multi_press_new (GTK_WIDGET (object));
++      priv->longpress_gesture = gtk_gesture_long_press_new(GTK_WIDGET (object));
+       gtk_gesture_single_set_button (GTK_GESTURE_SINGLE (priv->multipress_gesture), 0);
++      gtk_gesture_single_set_button (GTK_GESTURE_SINGLE (priv->longpress_gesture), 0);
++
+       gtk_event_controller_set_propagation_phase (GTK_EVENT_CONTROLLER (priv->multipress_gesture),
+                                                   GTK_PHASE_NONE);
++      gtk_event_controller_set_propagation_phase (GTK_EVENT_CONTROLLER (priv->longpress_gesture),
++                                                  GTK_PHASE_NONE);
++
+       g_signal_connect (priv->multipress_gesture, "pressed",
+                         G_CALLBACK (multipress_gesture_pressed_cb), object);
+-
++     g_signal_connect (priv->longpress_gesture, "pressed",
++                        G_CALLBACK (longpress_gesture_pressed_cb), object);
+       priv->drag_gesture = gtk_gesture_drag_new (GTK_WIDGET (object));
+       gtk_event_controller_set_propagation_phase (GTK_EVENT_CONTROLLER (priv->drag_gesture),
+                                                   GTK_PHASE_CAPTURE);
+@@ -6040,6 +6068,10 @@ gtk_window_finalize (GObject *object)
+   if (priv->multipress_gesture)
+     g_object_unref (priv->multipress_gesture);
+ 
++  if (priv->longpress_gesture)
++    g_object_unref (priv->longpress_gesture);
++
++
+   if (priv->drag_gesture)
+     g_object_unref (priv->drag_gesture);
+ 
+@@ -8385,6 +8417,10 @@ gtk_window_handle_wm_event (GtkWindow *window,
+       if (priv->multipress_gesture)
+         retval |= controller_handle_wm_event (priv->multipress_gesture,
+                                               (const GdkEvent*) event);
++
++      if (priv->longpress_gesture)
++        retval |= controller_handle_wm_event (priv->longpress_gesture,
++                                              (const GdkEvent*) event);
+     }
+ 
+   return retval;

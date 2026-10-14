@@ -1,0 +1,41 @@
+diff --git a/gtk/gtkcombobox.c b/gtk/gtkcombobox.c
+index ebd763b..1517984 100644
+--- a/gtk/gtkcombobox.c
++++ b/gtk/gtkcombobox.c
+@@ -2170,7 +2170,7 @@ gtk_combo_box_menu_popup (GtkComboBox    *combo_box,
+   else
+     {
+       /* FIXME handle nested menus better */
+-      gint rect_anchor_dy = -2;
++      gint rect_anchor_dy = 2;
+       GList *i;
+       GtkWidget *child;
+ 
+@@ -2190,24 +2190,13 @@ gtk_combo_box_menu_popup (GtkComboBox    *combo_box,
+       if (active)
+         {
+           gint child_height;
+-
+-          for (i = GTK_MENU_SHELL (priv->popup_widget)->priv->children; i && i->data != active; i = i->next)
+-            {
+-              child = i->data;
+-
+-              if (child && gtk_widget_get_visible (child))
+-                {
+-                  gtk_widget_get_preferred_height (child, &child_height, NULL);
+-                  rect_anchor_dy -= child_height;
+-                }
+-            }
+-
+           gtk_widget_get_preferred_height (active, &child_height, NULL);
+-          rect_anchor_dy -= child_height / 2;
++          rect_anchor_dy += child_height / 2;
+         }
+ 
+       g_object_set (priv->popup_widget,
+-                    "anchor-hints", (GDK_ANCHOR_SLIDE |
++                    "anchor-hints", (GDK_ANCHOR_FLIP |
++                                     GDK_ANCHOR_SLIDE |
+                                      GDK_ANCHOR_RESIZE),
+                     "rect-anchor-dy", rect_anchor_dy,
+                     NULL);

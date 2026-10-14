@@ -1,0 +1,121 @@
+diff --git a/gtk/gtkemojichooser.c b/gtk/gtkemojichooser.c
+index 648bd05..895fdc1 100644
+--- a/gtk/gtkemojichooser.c
++++ b/gtk/gtkemojichooser.c
+@@ -66,7 +66,7 @@ struct _GtkEmojiChooser
+   EmojiSection activities;
+   EmojiSection objects;
+   EmojiSection symbols;
+-  EmojiSection flags;
++//  EmojiSection flags;
+ 
+   GtkGesture *recent_long_press;
+   GtkGesture *recent_multi_press;
+@@ -624,8 +624,8 @@ populate_emoji_chooser (gpointer data)
+         chooser->box = chooser->objects.box;
+       else if (group == chooser->symbols.group)
+         chooser->box = chooser->symbols.box;
+-      else if (group == chooser->flags.group)
+-        chooser->box = chooser->flags.box;
++//      else if (group == chooser->flags.group)
++//        chooser->box = chooser->flags.box;
+ 
+       add_emoji (chooser->box, FALSE, item, 0, chooser);
+       g_variant_unref (item);
+@@ -659,7 +659,7 @@ adj_value_changed (GtkAdjustment *adj,
+     &chooser->activities,
+     &chooser->objects,
+     &chooser->symbols,
+-    &chooser->flags,
++//    &chooser->flags,
+   };
+   EmojiSection const *select_section = sections[0];
+   gsize i;
+@@ -807,14 +807,15 @@ update_headings (GtkEmojiChooser *chooser)
+   gtk_widget_set_visible (chooser->objects.box, !chooser->objects.empty);
+   gtk_widget_set_visible (chooser->symbols.heading, !chooser->symbols.empty);
+   gtk_widget_set_visible (chooser->symbols.box, !chooser->symbols.empty);
+-  gtk_widget_set_visible (chooser->flags.heading, !chooser->flags.empty);
+-  gtk_widget_set_visible (chooser->flags.box, !chooser->flags.empty);
++//  gtk_widget_set_visible (chooser->flags.heading, !chooser->flags.empty);
++//  gtk_widget_set_visible (chooser->flags.box, !chooser->flags.empty);
+ 
+   if (chooser->recent.empty && chooser->people.empty &&
+       chooser->body.empty && chooser->nature.empty &&
+       chooser->food.empty && chooser->travel.empty &&
+       chooser->activities.empty && chooser->objects.empty &&
+-      chooser->symbols.empty && chooser->flags.empty)
++      chooser->symbols.empty)
++//      chooser->symbols.empty && chooser->flags.empty)
+     gtk_stack_set_visible_child_name (GTK_STACK (chooser->stack), "empty");
+   else
+     gtk_stack_set_visible_child_name (GTK_STACK (chooser->stack), "list");
+@@ -835,7 +836,7 @@ search_changed (GtkEntry *entry,
+   invalidate_section (&chooser->activities);
+   invalidate_section (&chooser->objects);
+   invalidate_section (&chooser->symbols);
+-  invalidate_section (&chooser->flags);
++//  invalidate_section (&chooser->flags);
+ 
+   update_headings (chooser);
+ }
+@@ -921,7 +922,7 @@ gtk_emoji_chooser_init (GtkEmojiChooser *chooser)
+   setup_section (chooser, &chooser->activities, 6, "emoji-activities-symbolic");
+   setup_section (chooser, &chooser->objects, 7, "emoji-objects-symbolic");
+   setup_section (chooser, &chooser->symbols, 8, "emoji-symbols-symbolic");
+-  setup_section (chooser, &chooser->flags, 9, "emoji-flags-symbolic");
++//  setup_section (chooser, &chooser->flags, 9, "emoji-flags-symbolic");
+ 
+   populate_recent_section (chooser);
+ 
+@@ -1002,9 +1003,9 @@ gtk_emoji_chooser_class_init (GtkEmojiChooserClass *klass)
+   gtk_widget_class_bind_template_child (widget_class, GtkEmojiChooser, symbols.heading);
+   gtk_widget_class_bind_template_child (widget_class, GtkEmojiChooser, symbols.button);
+ 
+-  gtk_widget_class_bind_template_child (widget_class, GtkEmojiChooser, flags.box);
+-  gtk_widget_class_bind_template_child (widget_class, GtkEmojiChooser, flags.heading);
+-  gtk_widget_class_bind_template_child (widget_class, GtkEmojiChooser, flags.button);
++//  gtk_widget_class_bind_template_child (widget_class, GtkEmojiChooser, flags.box);
++//  gtk_widget_class_bind_template_child (widget_class, GtkEmojiChooser, flags.heading);
++//  gtk_widget_class_bind_template_child (widget_class, GtkEmojiChooser, flags.button);
+ 
+   gtk_widget_class_bind_template_callback (widget_class, emoji_activated);
+   gtk_widget_class_bind_template_callback (widget_class, search_changed);
+diff --git a/gtk/ui/gtkemojichooser.ui b/gtk/ui/gtkemojichooser.ui
+index e541e63..3e5e5cf 100644
+--- a/gtk/ui/gtkemojichooser.ui
++++ b/gtk/ui/gtkemojichooser.ui
+@@ -167,13 +167,13 @@
+                             <signal name="child-activated" handler="emoji_activated"/>
+                           </object>
+                         </child>
+-                        <child>
++                        <!--<child>
+                           <object class="GtkLabel" id="flags.heading">
+                             <property name="visible">1</property>
+                             <property name="label" translatable="yes">Flags</property>
+                             <property name="xalign">0</property>
+                           </object>
+-                        </child>
++                        </child>-->
+                         <child>
+                           <object class="GtkFlowBox" id="flags.box">
+                             <property name="visible">1</property>
+@@ -325,7 +325,7 @@
+                         </child>
+                       </object>
+                     </child>
+-                    <child>
++                    <!--<child>
+                       <object class="GtkButton" id="flags.button">
+                         <property name="visible">1</property>
+                         <property name="relief">none</property>
+@@ -339,7 +339,7 @@
+                           </object>
+                         </child>
+                       </object>
+-                    </child>
++                    </child>-->
+                   </object>
+                 </child>
+               </object>
